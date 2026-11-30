@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+<div class="container my-4">
+  <div class="row g-4">
+    <div class="col-md-4">
+      {% if book.image %}
+        <img src="{{ book.image.url }}" class="img-fluid rounded shadow-sm" alt="{{ book.title }}">
+      {% else %}
+        <div class="bg-secondary-subtle rounded d-flex align-items-center justify-content-center" style="height:300px">No image</div>
+      {% endif %}
+    </div>
+
+    <div class="col-md-8">
+      <h2>{{ book.title }}</h2>
+      <p class="text-muted fs-5">{{ book.author }}</p>
+      <p>
+        <span class="badge text-bg-primary">{{ book.get_course_display }}</span>
+        <span class="badge text-bg-light">Condition: {{ book.condition }}</span>
+        <span class="badge text-bg-light">ISBN {{ book.isbn }}</span>
+      </p>
+      <p>Fee: <strong>KES {{ fee }}</strong></p>
+
+      {% for message in messages %}
+        <div class="alert alert-info">{{ message }}</div>
+      {% endfor %}
+
+      {% if on_loan and loan.user == user %}
+      <div class="alert alert-success">You requested this book. Status: {{ loan.get_status_display }}. See <a href="{% url 'my_shelf' %}">My shelf</a>.</div>
+        {% comment %} <div class="alert alert-success">You borrowed this book on {{ loan.loan_date}}</div> {% endcomment %}
+      {% elif user.is_authenticated %}
+        <form method="POST" action="{% url 'borrow_book' book.pk %}" class="card p-3 shadow-sm" style="max-width:400px">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-success w-100">Borrow this book</button>
+        </form>
+        {%elif on_loan%}
+        <div class='alert alert-warning'>This book is currently lent out to another student</div>
+      {% comment %} {% else %}
+        <a href="{% url 'login' %}" class="btn btn-primary">Log in to borrow</a>
+      {% endif %} {% endcomment %}
+{% endif %}
+      <a href="{% url 'book_list' %}" class="btn btn-link mt-3 px-0">← Back to all books</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

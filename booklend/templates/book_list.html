@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+ <div class="p-4 mb-4 bg-white rounded shadow-sm">
+  <h1 class="h3">Borrow books the library doesn't have</h1>
+  <p class="text-muted mb-3">Literature and Fasihi students at Kenyatta University lend each other books for KES {{ fee }} per book, one borrower at a time.</p>
+  <form class="row g-2">
+    <div class="col-md-6"><input name="q" value="{{ q }}" class="form-control" placeholder="Search title, author or ISBN"></div>
+    <div class="col-md-3"><select name="course" class="form-select">
+      <option value="">All courses</option>
+      {% for value, label in courses %}<option value="{{ value }}" {% if value == course %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></div>
+    <div class="col-md-3"><button class="btn btn-success w-100">Search</button></div>
+  </form>
+ </div>
+ <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+  {% for book in books %}
+    <div class="col"><div class="card h-100 shadow-sm">
+      {% if book.image %}<img src="{{ book.image.url }}" class="card-img-top" style="height:220px;object-fit:cover" alt="">
+      {% else %}<div class="bg-secondary-subtle d-flex align-items-center justify-content-center" style="height:220px">📖</div>{% endif %}
+      <div class="card-body">
+        <h5 class="card-title h6">{{ book.title }}</h5>
+        <p class="card-text small text-muted mb-2">{{ book.author }}</p>
+        <span class="badge text-bg-primary">{{ book.get_course_display }}</span>
+        {% if book.on_loan %}<span class="badge text-bg-warning">On loan</span>{% else %}<span class="badge text-bg-success">Available</span>{% endif %}
+      </div>
+      <div class="card-footer bg-white d-flex justify-content-between small">
+        <span>by {{ book.owner.first_name|default:book.owner.username }}</span>
+        <a href="{% url 'book_detail' book.pk %}" class="stretched-link">View</a>
+      </div>
+    </div></div>
+  {% empty %}
+ <p class="text-muted">No books found.</p>
+  {% endfor %}
+ </div>
+ </div>
+ {% endblock %}

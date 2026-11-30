@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container my-4">
+  {% for message in messages %}<div class="alert alert-info">{{ message }}</div>{% endfor %}
+
+  <div class="d-flex justify-content-between align-items-center">
+    <h2>My shelf</h2>
+    <a href="{% url 'lend_book' %}" class="btn btn-success">+ Lend a book</a>
+  </div>
+
+  <h5 class="mt-4">Books I'm borrowing</h5>
+  <table class="table table-sm bg-white">
+    <tr><th>Book</th><th>Lender</th><th>Status</th><th></th></tr>
+    {% for loan in borrowing %}
+    <tr>
+      <td>{{ loan.book.title }}</td>
+      <td>{{ loan.book.owner.name }} ({{ loan.book.owner.phone }})</td>
+      <td>{{ loan.get_status_display }}</td>
+      <td>
+        {% if loan.status == 'requested' %}
+          <form method="POST" action="{% url 'loan_action' loan.pk 'cancel' %}" class="d-inline">{% csrf_token %}
+            <button class="btn btn-sm btn-outline-danger">Cancel</button></form>
+        {% elif loan.status == 'paid' %}
+          <form method="POST" action="{% url 'loan_action' loan.pk 'received' %}" class="d-inline">{% csrf_token %}
+            <button class="btn btn-sm btn-success">I've received the book</button></form>
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}<tr><td colspan="4" class="text-muted">Nothing borrowed yet.</td></tr>{% endfor %}
+  </table>
+
+  <h5 class="mt-4">Requests for my books</h5>
+  <table class="table table-sm bg-white">
+    <tr><th>Book</th><th>Borrower</th><th>Status</th><th></th></tr>
+    {% for loan in lending %}
+    <tr>
+      <td>{{ loan.book.title }}</td>
+      <td>{{ loan.user.name }} ({{ loan.user.phone }})</td>
+      <td>{{ loan.get_status_display }}</td>
+      <td>
+        {% if loan.status == 'requested' %}
+          <form method="POST" action="{% url 'loan_action' loan.pk 'paid' %}" class="d-inline">{% csrf_token %}
+            <button class="btn btn-sm btn-primary">Payment received</button></form>
+        {% elif loan.status == 'with_borrower' %}
+          <form method="POST" action="{% url 'loan_action' loan.pk 'returned' %}" class="d-inline">{% csrf_token %}
+            <button class="btn btn-sm btn-secondary">Book returned</button></form>
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}<tr><td colspan="4" class="text-muted">No requests yet.</td></tr>{% endfor %}
+  </table>
+
+  <h5 class="mt-4">Books I've listed</h5>
+  <ul class="list-group">
+    {% for book in my_books %}<li class="list-group-item">{{ book.title }} – {{ book.author }}</li>
+    {% empty %}<li class="list-group-item text-muted">You haven't listed any books.</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

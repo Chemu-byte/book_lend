@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Admin dashboard</h2><a href="/admin/" class="btn btn-outline-success">Open Django admin</a>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card text-center"><div class="card-body"><div class="small text-muted">Students</div><div class="fs-3">{{ students }}</div><div class="small">{{ literature }} Literature · {{ fasihi }} Fasihi</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card text-center"><div class="card-body"><div class="small text-muted">Books listed</div><div class="fs-3">{{ book_count }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card text-center"><div class="card-body"><div class="small text-muted">Loans (active / pending)</div><div class="fs-3">{{ stats.active }} / {{ stats.pending }}</div><div class="small">{{ stats.total }} total</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card text-center"><div class="card-body"><div class="small text-muted">Fees paid to lenders</div><div class="fs-3">KES {{ stats.fees|default:0 }}</div></div></div></div>
+</div>
+
+<h5 class="text-danger">Overdue</h5>
+<table class="table table-sm bg-white mb-4">
+<tr><th>Book</th><th>Borrower</th><th>Borrowed on</th></tr>
+  {% for loan in overdue %}<tr><td>{{ loan.book }}</td><td>{{ loan.user }} ({{ loan.user.phone }})</td><td>{{ loan.loan_date }}</td></tr>
+  {% empty %}<tr><td colspan="3" class="text-muted">Nothing overdue</td></tr>{% endfor %}
+</table>
+
+<div class="row g-4">
+  <div class="col-md-8"><h5>Recent activity</h5>
+    <table class="table table-sm bg-white">
+      <tr><th>Book</th><th>Borrower</th><th>Status</th><th>Borrowed on</th></tr>
+      {% for loan in recent %}<tr><td>{{ loan.book }}</td><td>{{ loan.user }}</td><td>{% if loan.return_date %}Returned{% else %}Active{% endif %}</td><td>{{ loan.loan_date }}</td></tr>
+      {% empty %}<tr><td colspan="4" class="text-muted">No loans yet.</td></tr>{% endfor %}
+    </table></div>
+  <div class="col-md-4"><h5>Most borrowed</h5>
+    <ol class="list-group list-group-numbered">
+      {% for book in top_books %}<li class="list-group-item d-flex justify-content-between">{{ book.title }}<span class="badge text-bg-success">{{ book.times }}</span></li>
+      {% empty %}<li class="list-group-item text-muted">No data yet.</li>{% endfor %}
+    </ol></div>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Lend a book{% endblock %}
+{% block content %}
+<div class="container d-flex justify-content-center my-5">
+  <div class="col-md-6 card shadow p-4">
+    <h2 class="text-center text-success mb-1">Lend a book</h2>
+    <p class="text-center text-muted mb-4">Fill in your book's details. Borrowers will see them.</p>
+
+    <form method="POST" enctype="multipart/form-data" class="lend-form">
+      {% csrf_token %}
+      {% for field in form %}
+      <div class="mb-3">
+        <label class="form-label">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}
+          <div class="text-danger small">{{ error }}</div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-success w-100">List my book</button>
+    </form>
+
+    <a href="{% url 'my_shelf' %}" class="btn btn-link mt-3">← Back to my shelf</a>
+  </div>
+</div>
+{% endblock %}
